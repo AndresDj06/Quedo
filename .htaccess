@@ -1,18 +1,22 @@
 <IfModule mod_rewrite.c>
     RewriteEngine On
-    RewriteBase /
+
+    # Conservar cabecera Authorization
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
 
     # Permitir validación SSL (Let's Encrypt / ACME)
     RewriteRule ^\.well-known/ - [L]
 
-    # Bloquear archivos ocultos (.env, .git, etc.) y archivos/carpetas internas si la raíz es public_html
+    # Bloquear archivos ocultos (.env, .git, etc.) y carpetas/archivos internos si la raíz es public_html
     RewriteRule ^\. - [F,L]
     RewriteRule ^(composer\.(json|lock)|artisan|README\.md|.*\.ps1)$ - [F,L,NC]
     RewriteRule ^(app|bootstrap|config|database|deploy|docs|mobile|resources|routes|storage|tests|vendor)(/|$) - [F,L,NC]
 
-    # Redirigir la raíz y rutas públicas hacia public/
+    # Evitar bucle cuando la ruta ya apunta a public/
+    RewriteRule ^public/ - [L]
+
+    # Redirigir la raíz y demás rutas públicas hacia public/
     RewriteRule ^$ public/index.php [L]
-    RewriteCond %{ENV:REDIRECT_STATUS} ^$
-    RewriteCond %{REQUEST_URI} !^/public/
     RewriteRule ^(.*)$ public/$1 [L]
 </IfModule>
