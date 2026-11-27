@@ -30,7 +30,7 @@ if (!is_file($root.'/bootstrap/cache/config.php')) {
     }
 }
 
-foreach (['bootstrap/cache', 'storage/framework/sessions', 'storage/framework/views', 'storage/logs'] as $dir) {
+foreach (['bootstrap/cache', 'storage/framework/cache/data', 'storage/framework/sessions', 'storage/framework/views', 'storage/logs'] as $dir) {
     $path = $root.'/'.$dir;
     if (is_dir($path) && !is_writable($path)) {
         $abortSetup('Permisos insuficientes', 'El servidor no tiene permiso de escritura en <code>'.htmlspecialchars($dir, ENT_QUOTES, 'UTF-8').'</code>. Ejecuta por SSH: <code>chmod -R 775 storage bootstrap/cache</code>');
