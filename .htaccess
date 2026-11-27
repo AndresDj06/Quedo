@@ -1,22 +1,35 @@
+DirectoryIndex index.php
+
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
-    # Conservar cabecera Authorization
+    # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
 
-    # Permitir validación SSL (Let's Encrypt / ACME)
+    # Permitir validación SSL
     RewriteRule ^\.well-known/ - [L]
 
-    # Bloquear archivos ocultos (.env, .git, etc.) y carpetas/archivos internos si la raíz es public_html
-    RewriteRule ^\. - [F,L]
+    # Proteger archivos sensibles si el repositorio vive dentro de public_html
+    RewriteRule ^\.env - [F,L,NC]
+    RewriteRule ^\.git - [F,L,NC]
     RewriteRule ^(composer\.(json|lock)|artisan|README\.md|.*\.ps1)$ - [F,L,NC]
     RewriteRule ^(app|bootstrap|config|database|deploy|docs|mobile|resources|routes|storage|tests|vendor)(/|$) - [F,L,NC]
 
-    # Evitar bucle cuando la ruta ya apunta a public/
+    # Servir archivos estáticos existentes dentro de public/
     RewriteRule ^public/ - [L]
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{DOCUMENT_ROOT}/public/$1 -f
+    RewriteRule ^(.+)$ public/$1 [L]
 
-    # Redirigir la raíz y demás rutas públicas hacia public/
-    RewriteRule ^$ public/index.php [L]
-    RewriteRule ^(.*)$ public/$1 [L]
+    # Redirect Trailing Slashes If Not A Folder...
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_URI} (.+)/$
+    RewriteRule ^ %1 [L,R=301]
+
+    # Send Requests To Front Controller...
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^ index.php [L]
 </IfModule>
